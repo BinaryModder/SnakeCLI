@@ -3,4 +3,4 @@
 __pycache__
 user_stats.json
 user_settings.json
-
+.DS_Store
