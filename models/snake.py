@@ -2,6 +2,7 @@ class Snake:
     def __init__(self, x, y):
         self.body = [(x, y)]
         self.direction = (1, 0)
+        self.pending_grow = 0
 
     @property
     def head(self):
@@ -23,4 +24,11 @@ class Snake:
         dx, dy = self.direction
 
         self.body.insert(0, (x + dx, y + dy))
-        self.body.pop()
+
+        if self.pending_grow > 0:
+            self.pending_grow -= 1
+        else:
+            self.body.pop()
+
+    def grow(self):
+        self.pending_grow += 1

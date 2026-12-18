@@ -13,6 +13,13 @@ def show_game(screen, game: Game):
     last_move = time.monotonic()
 
     is_x_key_pressed = False
+
+    apple_colors = {'red': 3, 'green': 4}
+    if curses.has_colors():
+        curses.start_color()
+        curses.init_pair(3, curses.COLOR_RED, curses.COLOR_BLACK)
+        curses.init_pair(4, curses.COLOR_GREEN, curses.COLOR_BLACK)
+
     while True:
         screen.erase()
         rows, cols = screen.getmaxyx()
@@ -38,8 +45,18 @@ def show_game(screen, game: Game):
                         left + 1 + x * 2,
                         "*",
                     )
+                for apple in game.apples:
+                    x, y = apple.coordinates
+                    cur_color = apple_colors[apple.color]
+                    screen.addstr(
+                        top + 1 + y,
+                        left + 1 + x * 2,
+                        "@",
+                        curses.color_pair(cur_color) | curses.A_BOLD,
 
-            screen.addstr(top - 1, left, "Score: 0")
+                    )
+
+            screen.addstr(top - 1, left, f'Score: {game.score}')
 
             border = "+" + "-" * (width * 2) + "+"
             screen.addstr(top, left, border)

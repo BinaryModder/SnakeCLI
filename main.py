@@ -13,7 +13,7 @@ def main(screen):
 
         match selected:
             case 0:
-                game = Game()
+                game = Game(30, 30)
                 show_game(screen, game)
             case 1:
                 menu.show_message("SETTINGS", "Settings are coming soon.")
