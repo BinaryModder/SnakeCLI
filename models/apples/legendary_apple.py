@@ -7,4 +7,5 @@ class LegendaryApple(Apple):
     _color = 'yellow'
 
     def __init__(self, x, y):
+        """Создаёт легендарное яблоко в заданной клетке."""
         super().__init__(x, y)

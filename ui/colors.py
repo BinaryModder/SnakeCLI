@@ -4,6 +4,7 @@ from storage.user_settings import SNAKE_COLORS
 
 
 def game_colors() -> dict[str, int]:
+    """Назначает цвета или обычный стиль для монохромного окна."""
     styles = dict.fromkeys(SNAKE_COLORS, curses.A_NORMAL)
     if not curses.has_colors():
         return styles

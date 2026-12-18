@@ -7,4 +7,5 @@ class StandartApple(Apple):
     _color = 'red'
 
     def __init__(self, x, y):
+        """Создаёт обычное яблоко в заданной клетке."""
         super().__init__(x, y)

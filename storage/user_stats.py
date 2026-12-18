@@ -7,6 +7,7 @@ APPLE_TYPES = ("standart", "rare", "superrare", "epic", "legendary")
 
 
 def load_stats() -> dict:
+    """Загружает рекорд и счётчики яблок по типам."""
     try:
         with STATS_PATH.open(encoding="utf-8") as file:
             stats = json.load(file)
@@ -22,6 +23,7 @@ def load_stats() -> dict:
 
 
 def save_game_stats(score: int, apples_eaten: dict[str, int]) -> None:
+    """Обновляет рекорд и счётчики яблок по итогам партии."""
     stats = load_stats()
     stats["best_score"] = max(stats["best_score"], score)
 

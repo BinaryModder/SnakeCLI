@@ -4,10 +4,11 @@ from ui.menu import MainMenu
 from ui.game_screen import field_limits, show_game
 from engine.game import Game
 from storage.user_settings import load_settings, save_settings
-from storage.user_stats import save_game_stats
+from storage.user_stats import load_stats, save_game_stats
 
 
 def main(screen):
+    """Открывает меню и сохраняет результаты каждой партии."""
     menu = MainMenu(screen)
     settings = load_settings()
 
@@ -31,6 +32,8 @@ def main(screen):
                     save_settings(edited)
                     settings = edited
             case 2:
+                menu.show_stats(load_stats())
+            case 3:
                 return
 
 

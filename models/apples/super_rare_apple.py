@@ -7,4 +7,5 @@ class SuperRareApple(Apple):
     _color = 'blue'
 
     def __init__(self, x, y):
+        """Создаёт сверхредкое яблоко в заданной клетке."""
         super().__init__(x, y)

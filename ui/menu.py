@@ -22,8 +22,9 @@ class MainMenu:
     ]
 
     def __init__(self, window):
+        """Настраивает окно, пункты меню и подсветку выбора."""
         self.window = window
-        self.items = ["Play", "Settings", "Quit"]
+        self.items = ["Play", "Settings", "Statistics", "Quit"]
         self.selected = 0
         self.accent = curses.A_BOLD
         self.highlight = curses.A_REVERSE | curses.A_BOLD
@@ -42,6 +43,7 @@ class MainMenu:
             self.highlight = curses.color_pair(2) | curses.A_BOLD
 
     def center_text(self, row, text, style=curses.A_NORMAL):
+        """Выводит текст по центру указанной строки окна."""
         rows, cols = self.window.getmaxyx()
         if not 0 <= row < rows or cols < 2:
             return
@@ -50,6 +52,7 @@ class MainMenu:
         self.window.addstr(row, column, text, style)
 
     def draw(self):
+        """Рисует главное меню и выделяет текущий пункт."""
         self.window.erase()
         rows, cols = self.window.getmaxyx()
 
@@ -60,7 +63,7 @@ class MainMenu:
             self.window.refresh()
             return
 
-        top = (rows - 18) // 2
+        top = (rows - 19) // 2
         for offset, line in enumerate(self.LOGO):
             self.center_text(top + 2 + offset, line, self.accent)
 
@@ -77,11 +80,12 @@ class MainMenu:
             self.center_text(top + 11 + index, text, style)
 
         self.center_text(
-            top + 15, "UP / DOWN  Move    ENTER  Select", curses.A_DIM)
-        self.center_text(top + 17, "by BinaryModder", curses.A_DIM)
+            top + 16, "UP / DOWN  Move    ENTER  Select", curses.A_DIM)
+        self.center_text(top + 18, "by BinaryModder", curses.A_DIM)
         self.window.refresh()
 
     def start(self):
+        """Ожидает выбора и возвращает индекс пункта меню."""
         while True:
             self.draw()
             key = self.window.getch()
@@ -98,6 +102,7 @@ class MainMenu:
                 return self.selected
 
     def _draw_settings(self, settings, selected, colors, rows):
+        """Показывает параметры игры и образец цвета змейки."""
         top = (rows - 15) // 2
         self.center_text(top, "SETTINGS", self.accent)
         self.center_text(top + 1, "-" * 28, self.accent)
@@ -116,6 +121,7 @@ class MainMenu:
         self.center_text(top + 14, "ENTER  Save    Q  Cancel", curses.A_DIM)
 
     def edit_settings(self, settings):
+        """Возвращает изменённые настройки или None при отмене."""
         edited = settings.copy()
         selected = 0
         colors = game_colors()
@@ -157,15 +163,38 @@ class MainMenu:
                     if value in options and (field not in limits or value <= limits[field]):
                         edited[field] = value
 
-    def show_message(self, title, message):
+    def show_stats(self, stats):
+        """Показывает рекорд и число съеденных яблок по видам."""
+        counts = stats["apples_by_type"]
+        summary = (
+            ("Best score", stats["best_score"]),
+            ("Apples eaten", stats["total_apples"]),
+        )
+        apples = (
+            ("Standard", counts["standart"]),
+            ("Rare", counts["rare"]),
+            ("Super rare", counts["superrare"]),
+            ("Epic", counts["epic"]),
+            ("Legendary", counts["legendary"]),
+        )
+
         while True:
             self.window.erase()
-            rows, _ = self.window.getmaxyx()
-            middle = rows // 2
-            self.center_text(middle - 2, title, self.accent)
-            self.center_text(middle, message)
-            self.center_text(
-                middle + 2, "Press any key to return", curses.A_DIM)
+            rows, cols = self.window.getmaxyx()
+            if rows >= 14 and cols >= 30:
+                top = (rows - 14) // 2
+                self.center_text(top, "STATISTICS", self.accent)
+                self.center_text(top + 1, "-" * 28, self.accent)
+                for row, (label, value) in enumerate(summary, top + 3):
+                    line = f"{label:<16}{value:>10}"
+                    self.center_text(row, line, curses.A_BOLD)
+                for row, (label, value) in enumerate(apples, top + 6):
+                    self.center_text(row, f"{label:<16}{value:>10}")
+                self.center_text(
+                    top + 13, "Press any key to return", curses.A_DIM
+                )
+            else:
+                self.center_text(0, "Enlarge window or press Q")
             self.window.refresh()
             if self.window.getch() != curses.KEY_RESIZE:
                 return

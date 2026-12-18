@@ -6,10 +6,12 @@ from ui.colors import game_colors
 
 
 def field_limits(rows, cols):
+    """Вычисляет, сколько клеток помещается по ширине и высоте окна."""
     return {"width": (cols - 2) // 2, "height": rows - 5}
 
 
 def show_game(screen, game: Game, snake_color="green", move_interval=15):
+    """Ведёт партию с интервалом между ходами в сотых долях секунды."""
     height = game.height
     width = game.width
     field_width = width * 2 + 2

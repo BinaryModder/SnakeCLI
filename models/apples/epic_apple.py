@@ -7,4 +7,5 @@ class EpicApple(Apple):
     _color = 'cyan'
 
     def __init__(self, x, y):
+        """Создаёт эпическое яблоко в заданной клетке."""
         super().__init__(x, y)

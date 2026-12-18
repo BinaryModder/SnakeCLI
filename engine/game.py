@@ -1,12 +1,14 @@
-import random
 from collections import Counter
 
 from models.snake import Snake
-from models.apples import Apple, RareApple, StandartApple, SuperRareApple, EpicApple, LegendaryApple
+from models.apples import Apple
+
+from .apple_spawner import spawn_apples
 
 
 class Game:
     def __init__(self, width=30, height=15, initial_apple_count=1):
+        """Создаёт поле со змейкой в центре и размещает яблоки."""
         self.width = width
         self.height = height
         self.snake = Snake(width // 2, height // 2)
@@ -21,6 +23,7 @@ class Game:
         self.is_over = False
 
     def tick(self):
+        """Выполняет ход, проверяет столкновения и начисляет очки."""
         if self.is_over:
             return
 
@@ -35,6 +38,9 @@ class Game:
         next_head = (next_x, next_y)
         if next_head in set(self.snake.body):
             self.is_over = True
+            return
+
+        apple_ate = False
 
         for index, apple in enumerate(self.apples):
             if apple.coordinates == next_head:
@@ -43,44 +49,18 @@ class Game:
                 self.apples_eaten[apple.type] += 1
 
                 del self.apples[index]
-                self.add_apple()
+                apple_ate = True
                 break
 
         self.snake.move()
 
+        if apple_ate:
+            self.add_apple()
+
     def add_apple(self, count=1):
-        for _ in range(count):
-            position = self._get_free_position()
-            if position is None:
-                return None
-            apple_chance = random.randint(1, 100)
-            x, y = position
-
-            if apple_chance <= 60:
-                apple = StandartApple(x, y)
-            elif apple_chance <= 85:
-                apple = RareApple(x, y)
-            elif apple_chance <= 95:
-                apple = SuperRareApple(x, y)
-            elif apple_chance <= 99:
-                apple = EpicApple(x, y)
-            else:
-                apple = LegendaryApple(x, y)
-
-            self.apples.append(apple)
-
-    def _get_free_position(self):
+        """Добавляет яблоки на поле, если для всех хватает места."""
         occupied = set(self.snake.body)
         occupied.update(apple.coordinates for apple in self.apples)
-
-        free_cells = [
-            (x, y)
-            for y in range(self.height)
-            for x in range(self.width)
-            if (x, y) not in occupied
-        ]
-
-        if not free_cells:
-            return None
-
-        return random.choice(free_cells)
+        apples = spawn_apples(self.width, self.height, occupied, count)
+        for apple in apples:
+            self.apples.append(apple)

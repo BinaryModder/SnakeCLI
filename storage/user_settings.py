@@ -16,6 +16,7 @@ OPTIONS = {
 
 
 def load_settings() -> dict:
+    """Загружает настройки и подставляет значения по умолчанию."""
     try:
         with SETTINGS_PATH.open(encoding="utf-8") as file:
             settings = json.load(file)
@@ -35,6 +36,7 @@ def load_settings() -> dict:
 
 
 def save_settings(settings: dict) -> None:
+    """Сохраняет настройки игры в JSON-файл."""
     temp_path = SETTINGS_PATH.with_suffix(".json.tmp")
     with temp_path.open("w", encoding="utf-8") as file:
         json.dump(settings, file, indent=4)
