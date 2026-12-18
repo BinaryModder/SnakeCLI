@@ -1,8 +1,8 @@
+import random
+from collections import Counter
 
 from models.snake import Snake
 from models.apples import Apple, RareApple, StandartApple, SuperRareApple, EpicApple, LegendaryApple
-
-import random
 
 
 class Game:
@@ -12,6 +12,7 @@ class Game:
         self.snake = Snake(width // 2, height // 2)
 
         self.score = 0
+        self.apples_eaten: Counter[str] = Counter()
 
         self.apples: list[Apple] = []
 
@@ -26,23 +27,26 @@ class Game:
         x, y = self.snake.head
         dx, dy = self.snake.direction
 
-        next_head = (x + dx, y + dy)
+        next_x, next_y = x + dx, y + dy
+        if not (0 <= next_x < self.width and 0 <= next_y < self.height):
+            self.is_over = True
+            return
+
+        next_head = (next_x, next_y)
         if next_head in set(self.snake.body):
             self.is_over = True
 
-        if len(self.apples) != 0:
-            for i in range(len(self.apples)):
-                if (self.apples[i].coordinates == next_head):
-                    self.snake.grow(self.apples[i].power)
-                    self.score += self.apples[i].power
+        for index, apple in enumerate(self.apples):
+            if apple.coordinates == next_head:
+                self.snake.grow(apple.power)
+                self.score += apple.power
+                self.apples_eaten[apple.type] += 1
 
-                    del self.apples[i]
-                    self.add_apple()
-                    break
+                del self.apples[index]
+                self.add_apple()
+                break
+
         self.snake.move()
-
-        if not (0 <= x < self.width and 0 <= y < self.height):
-            self.is_over = True
 
     def add_apple(self):
         position = self._get_free_position()

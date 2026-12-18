@@ -1,11 +1,21 @@
-from engine.game import Game
 import curses
 import time
 
+from engine.game import Game
+from ui.colors import game_colors
 
-def show_game(screen, game: Game):
+
+def field_limits(rows, cols):
+    return {"width": (cols - 2) // 2, "height": rows - 5}
+
+
+def show_game(screen, game: Game, snake_color="green"):
     height = game.height
     width = game.width
+    field_width = width * 2 + 2
+    field_height = height + 2
+    colors = game_colors()
+    snake_style = colors[snake_color]
 
     screen.keypad(True)
     screen.timeout(20)
@@ -14,30 +24,13 @@ def show_game(screen, game: Game):
 
     is_x_key_pressed = False
 
-    apple_colors = {
-        'red': 3,
-        'green': 4,
-        'blue': 5,
-        'cyan': 6,
-        'yellow': 7,
-    }
-    if curses.has_colors():
-        curses.start_color()
-        curses.init_pair(3, curses.COLOR_RED, curses.COLOR_BLACK)
-        curses.init_pair(4, curses.COLOR_GREEN, curses.COLOR_BLACK)
-        curses.init_pair(5, curses.COLOR_BLUE, curses.COLOR_BLACK)
-        curses.init_pair(6, curses.COLOR_CYAN, curses.COLOR_BLACK)
-        curses.init_pair(7, curses.COLOR_YELLOW, curses.COLOR_BLACK)
-
     while True:
         screen.erase()
         rows, cols = screen.getmaxyx()
-
-        field_width = width * 2 + 2
-        field_height = height + 2
-
-        if rows < field_height + 3 or cols < field_width:
-            screen.addstr(0, 0, "Please enlarge the terminal.")
+        too_small = rows < field_height + 3 or cols < field_width
+        if too_small:
+            if cols > 1:
+                screen.addnstr(0, 0, "Enlarge window or press Q", cols - 1)
         else:
             top = (rows - field_height) // 2
             left = (cols - field_width) // 2
@@ -53,17 +46,15 @@ def show_game(screen, game: Game):
                         top + 1 + y,
                         left + 1 + x * 2,
                         "*",
-                        curses.color_pair(1),
+                        snake_style,
                     )
                 for apple in game.apples:
                     x, y = apple.coordinates
-                    cur_color = apple_colors[apple.color]
                     screen.addstr(
                         top + 1 + y,
                         left + 1 + x * 2,
                         "@",
-                        curses.color_pair(cur_color) | curses.A_BOLD,
-
+                        colors[apple.color] | curses.A_BOLD,
                     )
 
             screen.addstr(top - 1, left, f'Score: {game.score}')
@@ -108,7 +99,7 @@ def show_game(screen, game: Game):
 
         now = time.monotonic()
 
-        if rows < field_height + 3 or cols < field_width:
+        if too_small:
             last_move = now
             continue
 

@@ -1,7 +1,17 @@
 import curses
 
+from storage.user_settings import OPTIONS
+from ui.colors import game_colors
+from ui.game_screen import field_limits
+
 
 class MainMenu:
+    SETTINGS_FIELDS = (
+        ("width", "Field width"),
+        ("height", "Field height"),
+        ("snake_color", "Snake color"),
+    )
+
     LOGO = [
         " ___  _  _   _   _  _ ___ ",
         r"/ __|| \| | /_\ | |/ / __|",
@@ -84,6 +94,65 @@ class MainMenu:
                 self.selected = (self.selected + 1) % len(self.items)
             elif key in (10, 13, curses.KEY_ENTER):
                 return self.selected
+
+    def _draw_settings(self, settings, selected, colors, rows):
+        top = (rows - 15) // 2
+        self.center_text(top, "SETTINGS", self.accent)
+        self.center_text(top + 1, "-" * 28, self.accent)
+
+        for index, (field, label) in enumerate(self.SETTINGS_FIELDS):
+            value = str(settings[field]).capitalize()
+            line = f"  {label:<14} < {value:^7} >  "
+            style = self.highlight if index == selected else curses.A_NORMAL
+            self.center_text(top + 3 + index * 2, line, style)
+
+        self.center_text(top + 9, "* * * * *", colors[settings["snake_color"]])
+        self.center_text(
+            top + 12, "UP/DOWN  Move    LEFT/RIGHT  Change", curses.A_DIM
+        )
+        self.center_text(top + 14, "ENTER  Save    Q  Cancel", curses.A_DIM)
+
+    def edit_settings(self, settings):
+        edited = settings.copy()
+        selected = 0
+        colors = game_colors()
+        window_size = None
+
+        while True:
+            self.window.erase()
+            rows, cols = self.window.getmaxyx()
+            if rows < 20 or cols < 40:
+                self.center_text(0, "Enlarge window or press Q")
+            else:
+                if window_size != (rows, cols):
+                    window_size = (rows, cols)
+                    limits = field_limits(rows, cols)
+                    for field, limit in limits.items():
+                        edited[field] = min(edited[field], limit)
+                self._draw_settings(edited, selected, colors, rows)
+
+            self.window.refresh()
+            key = self.window.getch()
+            if key in (ord("q"), ord("Q"), 27):
+                return None
+            if rows < 20 or cols < 40:
+                continue
+            if key in (10, 13, curses.KEY_ENTER):
+                return edited
+            if key in (curses.KEY_UP, curses.KEY_DOWN):
+                step = 1 if key == curses.KEY_DOWN else -1
+                selected = (selected + step) % len(self.SETTINGS_FIELDS)
+            elif key in (curses.KEY_LEFT, curses.KEY_RIGHT):
+                field, _ = self.SETTINGS_FIELDS[selected]
+                options = OPTIONS[field]
+                step = 1 if key == curses.KEY_RIGHT else -1
+                if field == "snake_color":
+                    index = options.index(edited[field]) + step
+                    edited[field] = options[index % len(options)]
+                else:
+                    value = edited[field] + step
+                    if value in options and value <= limits[field]:
+                        edited[field] = value
 
     def show_message(self, title, message):
         while True:
