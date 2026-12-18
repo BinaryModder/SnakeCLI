@@ -14,11 +14,20 @@ def show_game(screen, game: Game):
 
     is_x_key_pressed = False
 
-    apple_colors = {'red': 3, 'green': 4}
+    apple_colors = {
+        'red': 3,
+        'green': 4,
+        'blue': 5,
+        'cyan': 6,
+        'yellow': 7,
+    }
     if curses.has_colors():
         curses.start_color()
         curses.init_pair(3, curses.COLOR_RED, curses.COLOR_BLACK)
         curses.init_pair(4, curses.COLOR_GREEN, curses.COLOR_BLACK)
+        curses.init_pair(5, curses.COLOR_BLUE, curses.COLOR_BLACK)
+        curses.init_pair(6, curses.COLOR_CYAN, curses.COLOR_BLACK)
+        curses.init_pair(7, curses.COLOR_YELLOW, curses.COLOR_BLACK)
 
     while True:
         screen.erase()
@@ -44,6 +53,7 @@ def show_game(screen, game: Game):
                         top + 1 + y,
                         left + 1 + x * 2,
                         "*",
+                        curses.color_pair(1),
                     )
                 for apple in game.apples:
                     x, y = apple.coordinates

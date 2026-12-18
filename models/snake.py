@@ -30,5 +30,5 @@ class Snake:
         else:
             self.body.pop()
 
-    def grow(self):
-        self.pending_grow += 1
+    def grow(self, amount):
+        self.pending_grow += amount
