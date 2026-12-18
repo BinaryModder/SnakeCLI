@@ -6,7 +6,7 @@ from models.apples import Apple, RareApple, StandartApple, SuperRareApple, EpicA
 
 
 class Game:
-    def __init__(self, width=30, height=15):
+    def __init__(self, width=30, height=15, initial_apple_count=1):
         self.width = width
         self.height = height
         self.snake = Snake(width // 2, height // 2)
@@ -16,7 +16,7 @@ class Game:
 
         self.apples: list[Apple] = []
 
-        self.add_apple()
+        self.add_apple(initial_apple_count)
 
         self.is_over = False
 
@@ -48,25 +48,26 @@ class Game:
 
         self.snake.move()
 
-    def add_apple(self):
-        position = self._get_free_position()
-        if position is None:
-            return None
-        apple_chance = random.randint(1, 100)
-        x, y = position
+    def add_apple(self, count=1):
+        for _ in range(count):
+            position = self._get_free_position()
+            if position is None:
+                return None
+            apple_chance = random.randint(1, 100)
+            x, y = position
 
-        if apple_chance <= 60:
-            apple = StandartApple(x, y)
-        elif apple_chance <= 85:
-            apple = RareApple(x, y)
-        elif apple_chance <= 95:
-            apple = SuperRareApple(x, y)
-        elif apple_chance <= 99:
-            apple = EpicApple(x, y)
-        else:
-            apple = LegendaryApple(x, y)
+            if apple_chance <= 60:
+                apple = StandartApple(x, y)
+            elif apple_chance <= 85:
+                apple = RareApple(x, y)
+            elif apple_chance <= 95:
+                apple = SuperRareApple(x, y)
+            elif apple_chance <= 99:
+                apple = EpicApple(x, y)
+            else:
+                apple = LegendaryApple(x, y)
 
-        self.apples.append(apple)
+            self.apples.append(apple)
 
     def _get_free_position(self):
         occupied = set(self.snake.body)

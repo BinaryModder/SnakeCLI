@@ -9,7 +9,7 @@ def field_limits(rows, cols):
     return {"width": (cols - 2) // 2, "height": rows - 5}
 
 
-def show_game(screen, game: Game, snake_color="green"):
+def show_game(screen, game: Game, snake_color="green", move_interval=15):
     height = game.height
     width = game.width
     field_width = width * 2 + 2
@@ -19,7 +19,7 @@ def show_game(screen, game: Game, snake_color="green"):
 
     screen.keypad(True)
     screen.timeout(20)
-    move_interval = 0.15
+    move_interval = move_interval / 100
     last_move = time.monotonic()
 
     is_x_key_pressed = False

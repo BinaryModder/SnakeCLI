@@ -20,8 +20,10 @@ def main(screen):
                 game = Game(
                     min(settings["width"], limits["width"]),
                     min(settings["height"], limits["height"]),
+                    settings["initial_apple_count"],
                 )
-                show_game(screen, game, settings["snake_color"])
+                show_game(screen, game,
+                          settings["snake_color"], settings["move_interval"])
                 save_game_stats(game.score, game.apples_eaten)
             case 1:
                 edited = menu.edit_settings(settings)

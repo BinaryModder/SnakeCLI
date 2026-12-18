@@ -2,11 +2,15 @@ import json
 from pathlib import Path
 
 SETTINGS_PATH = Path(__file__).resolve().parent.parent / "user_settings.json"
-DEFAULT_SETTINGS = {"width": 30, "height": 30, "snake_color": "green"}
+DEFAULT_SETTINGS = {"width": 30, "height": 30,
+                    "snake_color": "green",
+                    "move_interval": 15, "initial_apple_count": 1}
 SNAKE_COLORS = ("green", "cyan", "blue", "red", "yellow", "magenta", "white")
 OPTIONS = {
     "width": range(10, 101),
     "height": range(5, 101),
+    "move_interval": range(1, 100),
+    "initial_apple_count": range(1, 100),
     "snake_color": SNAKE_COLORS,
 }
 

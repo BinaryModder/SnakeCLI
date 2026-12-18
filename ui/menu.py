@@ -9,7 +9,9 @@ class MainMenu:
     SETTINGS_FIELDS = (
         ("width", "Field width"),
         ("height", "Field height"),
+        ("move_interval", "Move interval"),
         ("snake_color", "Snake color"),
+        ("initial_apple_count", "Apples in start")
     )
 
     LOGO = [
@@ -106,9 +108,10 @@ class MainMenu:
             style = self.highlight if index == selected else curses.A_NORMAL
             self.center_text(top + 3 + index * 2, line, style)
 
-        self.center_text(top + 9, "* * * * *", colors[settings["snake_color"]])
+        self.center_text(top + 13, "* * * * *",
+                         colors[settings["snake_color"]])
         self.center_text(
-            top + 12, "UP/DOWN  Move    LEFT/RIGHT  Change", curses.A_DIM
+            top + 16, "UP/DOWN  Move    LEFT/RIGHT  Change", curses.A_DIM
         )
         self.center_text(top + 14, "ENTER  Save    Q  Cancel", curses.A_DIM)
 
@@ -151,7 +154,7 @@ class MainMenu:
                     edited[field] = options[index % len(options)]
                 else:
                     value = edited[field] + step
-                    if value in options and value <= limits[field]:
+                    if value in options and (field not in limits or value <= limits[field]):
                         edited[field] = value
 
     def show_message(self, title, message):
